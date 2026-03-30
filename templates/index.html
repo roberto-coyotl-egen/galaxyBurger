@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galaxy Burger Live POS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🍔</text></svg>">
+    <style>
+        /* --- GALAXY THEME CSS --- */
+        :root {
+            --neon-cyan: #00f3ff;
+            --neon-purple: #bc13fe;
+            --space-dark: #070913;
+            --panel-bg: rgba(16, 20, 40, 0.6);
+            --text-main: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; }
+
+        body { 
+            font-family: 'Space Grotesk', sans-serif; 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            height: 100vh; 
+            background: radial-gradient(circle at 50% 120%, #1a0b2e 0%, var(--space-dark) 80%);
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 30px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 243, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 0 0 10px var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .latency-display {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(188, 19, 254, 0.3);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: var(--neon-purple);
+            letter-spacing: 1px;
+            display: none;
+            min-width: 100px;
+            text-align: right;
+            box-shadow: inset 0 0 10px rgba(188, 19, 254, 0.1);
+        }
+        .latency-display.finished {
+            color: var(--neon-cyan);
+            border-color: var(--neon-cyan);
+            box-shadow: inset 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+
+        .reset-btn {
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid var(--neon-cyan);
+            color: var(--neon-cyan);
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: var(--neon-cyan);
+            color: var(--space-dark);
+            box-shadow: 0 0 15px var(--neon-cyan);
+        }
+
+        .status-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #94a3b8;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            height: 12px;
+            width: 12px;
+            background-color: #ff3366;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #ff3366;
+            transition: all 0.3s ease;
+        }
+
+        .status-dot.connected {
+            background-color: #00ffcc;
+            box-shadow: 0 0 15px #00ffcc;
+        }
+
+        .container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .panel { 
+            flex: 1; 
+            display: flex;
+            flex-direction: column;
+            background: var(--panel-bg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--neon-cyan);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .panel-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .panel-footer {
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 2px dashed rgba(0, 243, 255, 0.3);
+            backdrop-filter: blur(10px);
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--neon-cyan);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.5);
+            letter-spacing: 1px;
+        }
+
+        .total-row span:first-child {
+            font-size: 0.9rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.2); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 243, 255, 0.3); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 243, 255, 0.6); }
+
+        @keyframes cyberPulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.4); border-color: rgba(0, 243, 255, 0.5); }
+            70% { box-shadow: 0 0 20px 10px rgba(0, 243, 255, 0); border-color: var(--neon-cyan); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0); border-color: rgba(255, 255, 255, 0.05); }
+        }
+
+        .panel.processing { animation: cyberPulse 1.5s infinite; }
+
+        .typing-indicator { display: inline-flex; gap: 4px; padding: 5px 0; }
+        .typing-indicator span {
+            width: 8px; height: 8px; background-color: var(--neon-purple); border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+        .typing-indicator span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-indicator span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        .log-entry { 
+            margin-bottom: 15px; padding: 15px; background: rgba(255, 255, 255, 0.03); 
+            border-radius: 10px; border-left: 4px solid #475569; font-size: 1.05rem;
+            line-height: 1.4; animation: fadeIn 0.3s ease-out;
+        }
+        .log-entry.user { border-left-color: var(--neon-cyan); background: linear-gradient(90deg, rgba(0, 243, 255, 0.1) 0%, rgba(0,0,0,0) 100%); }
+        .log-entry.agent { border-left-color: var(--neon-purple); }
+        .speaker-badge { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #94a3b8; margin-bottom: 5px; display: block; }
+        .speaker-badge.user-badge { color: var(--neon-cyan); font-weight: 700;}
+        .speaker-badge.agent-badge { color: var(--neon-purple); font-weight: 700;}
+
+        /* Cart Items & PERFECT ALIGNMENT CSS */
+        .cart-item { 
+            background: rgba(0, 0, 0, 0.4); padding: 18px; margin-bottom: 15px; 
+            border-radius: 12px; border: 1px solid rgba(188, 19, 254, 0.2);
+            border-left: 4px solid var(--neon-purple); animation: slideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        .item-header { display: flex; align-items: center; font-size: 1.15rem; font-weight: 600; margin-bottom: 8px; color: #fff; }
+        .item-price { margin-left: auto; color: var(--neon-cyan); font-family: monospace; font-size: 1.1rem; text-shadow: 0 0 5px rgba(0, 243, 255, 0.3); }
+
+        .qty-badge {
+            background: var(--neon-purple); color: #fff; padding: 2px 8px; border-radius: 6px; margin-right: 12px;
+            font-size: 0.9rem; font-weight: 700; min-width: 36px; text-align: center; display: inline-block;
+        }
+
+        .item-icon { display: inline-block; min-width: 32px; text-align: center; margin-right: 8px; }
+        .item-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+        .component { 
+            color: #cbd5e1; font-size: 0.95rem; padding: 4px 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+        }
+        
+        .component-arrow {
+            display: inline-block; min-width: 36px; margin-right: 12px; text-align: right; padding-right: 4px;
+            color: var(--neon-cyan); opacity: 0.7;
+        }
+
+        .mod-tag {
+            background: rgba(255, 51, 102, 0.15); color: #ff3366; padding: 2px 8px; border-radius: 4px; font-size: 0.75rem;
+            font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid rgba(255, 51, 102, 0.3);
+            display: inline-block; margin-top: 5px; margin-left: 40px;
+        }
+        .component .mod-tag { margin-left: 0; margin-top: 0; }
+        .empty-cart { text-align: center; color: #64748b; font-style: italic; margin-top: 50px; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand">🚀 Galaxy Burger</div>
+        <div class="header-controls">
+            <div id="latencyDisplay" class="latency-display">⏱ 0.00s</div>
+            <button class="reset-btn" onclick="resetTerminal()">↺ Clear Screen</button>
+            <div class="status-container">
+                <span id="statusText">SYSTEM STANDBY</span>
+                <div id="statusDot" class="status-dot"></div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="panel">
+            <div class="panel-header">Comm-Link Transcript</div>
+            <div class="panel-content" id="logs"></div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">Your Order</div>
+            <div class="panel-content" id="cart">
+                <p class="empty-cart">No items in orbit yet.</p>
+            </div>
+            <div class="panel-footer" id="cartTotalFooter" style="display: none;">
+                <div class="total-row">
+                    <span>ESTIMATED TOTAL</span>
+                    <span id="totalDisplay">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+        let currentCartItemCount = 0;
+        let turnStartTime = 0;
+        let latencyInterval = null;
+        
+        const DOM = {
+            logs: document.getElementById("logs"),
+            cartPanel: document.querySelectorAll('.panel')[1],
+            statusText: document.getElementById("statusText"),
+            statusDot: document.getElementById("statusDot"),
+            cartTotalFooter: document.getElementById("cartTotalFooter"),
+            totalDisplay: document.getElementById("totalDisplay"),
+            cart: document.getElementById("cart"),
+            latencyDisplay: document.getElementById("latencyDisplay"),
+            resetBtn: document.querySelector('.reset-btn') // <-- NEW: Added button to DOM cache
+        };
+
+        function formatModification(mod) {
+            if (!mod) return "";
+            // Handle the stringified object: "{'ITEM_NAME': 'PICKLES' ...}"
+            if (typeof mod === 'string' && mod.includes('{')) {
+                try {
+                    // Clean up single quotes to double quotes for valid JSON parsing
+                    const fixedJson = mod.replace(/'/g, '"');
+                    const obj = JSON.parse(fixedJson);
+                    return `${obj.TYPE || ''} ${obj.ITEM_NAME || obj.name || ''}`.trim();
+                } catch (e) {
+                    // If parsing fails, just clean up the raw string
+                    return mod.replace(/[{}'"]/g, "").replace(/:/g, " ").trim();
+                }
+            }
+            return String(mod).replace(/[.,!]/g, "").trim();
+        }
+        
+        // --- AUDIO SETUP ---
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        document.body.addEventListener('click', () => {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().then(() => console.log("Galaxy Audio Engine: ONLINE"));
+            }
+        }, { once: true });
+
+        // --- NEW: EVENT LISTENER FOR RESET BUTTON ---
+        DOM.resetBtn.addEventListener('click', () => {
+            DOM.logs.innerHTML = ''; 
+            DOM.cart.innerHTML = `<p class="empty-cart">No items in orbit yet.</p>`;
+            DOM.cartTotalFooter.style.display = "none"; 
+            DOM.latencyDisplay.style.display = "none";
+            currentCartItemCount = 0; 
+            if(latencyInterval) clearInterval(latencyInterval);
+            console.clear();
+            console.log("%c🧹 UI Cleared. Note: Backend session may still hold state.", "color: #94a3b8; font-style: italic;");
+        });
+
+        // --- HELPER FUNCTIONS ---
+        function playDataReceived() {
+            if (audioCtx.state === 'suspended') return;
+            for (let i = 0; i < 3; i++) {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'triangle'; osc.frequency.setValueAtTime(350 + (i * 50), audioCtx.currentTime + (i * 0.12));
+                gain.gain.setValueAtTime(0, audioCtx.currentTime + (i * 0.12));
+                gain.gain.linearRampToValueAtTime(0.1, audioCtx.currentTime + (i * 0.12) + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i * 0.12) + 0.1);
+                osc.start(audioCtx.currentTime + (i * 0.12)); osc.stop(audioCtx.currentTime + (i * 0.12) + 0.12);
+            }
+        }
+
+        function playSuccessChime() {
+            if (audioCtx.state === 'suspended') return;
+            const notes = [523.25, 659.25]; 
+            notes.forEach((freq, i) => {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain); gain.connect(audioCtx.destination);
+                osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + (i * 0.15));
+                gain.gain.setValueAtTime(0, audioCtx.currentTime + (i * 0.15));
+                gain.gain.linearRampToValueAtTime(0.15, audioCtx.currentTime + (i * 0.15) + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (i * 0.15) + 0.4);
+                osc.start(audioCtx.currentTime + (i * 0.15)); osc.stop(audioCtx.currentTime + (i * 0.15) + 0.5);
+            });
+        }
+
+        function setProcessingState(isProcessing) {
+            if (isProcessing) {
+                DOM.cartPanel.classList.add("processing");
+                if (!document.getElementById("typingIndicator")) {
+                    const typingDiv = document.createElement("div");
+                    typingDiv.id = "typingIndicator"; typingDiv.className = "log-entry agent";
+                    typingDiv.innerHTML = `<span class="speaker-badge agent-badge">System Processing</span><div class="typing-indicator"><span></span><span></span><span></span></div>`;
+                    DOM.logs.appendChild(typingDiv); DOM.logs.scrollTop = DOM.logs.scrollHeight;
+                }
+            } else {
+                DOM.cartPanel.classList.remove("processing");
+                const typingIndicator = document.getElementById("typingIndicator");
+                if (typingIndicator) typingIndicator.remove();
+            }
+        }
+
+        function addLog(speaker, text, latencyInfo = "") {
+            const entry = document.createElement("div");
+            const spkLower = speaker.toLowerCase();
+            let cssClass = "log-entry " + (spkLower === 'customer' || spkLower === 'user' ? "user" : "agent");
+            let badgeClass = "speaker-badge " + (spkLower === 'customer' || spkLower === 'user' ? "user-badge" : "agent-badge");
+            
+            const logIcon = (spkLower === 'customer' || spkLower === 'user') ? '🔵' : '🟣';
+            const logColor = (spkLower === 'customer' || spkLower === 'user') ? '#00f3ff' : '#bc13fe';
+            const now = new Date().toLocaleTimeString();
+            console.log(`%c${logIcon} [${now}] ${speaker}: ${text}`, `color: ${logColor}; font-weight: bold;`);
+
+            const latencyTag = latencyInfo ? `<span style="float: right; font-family: monospace; font-size: 0.8rem; color: #64748b;">⚡ ${latencyInfo}s</span>` : "";
+            entry.className = cssClass; entry.innerHTML = `<span class="${badgeClass}">${speaker} ${latencyTag}</span>${text}`;
+            DOM.logs.appendChild(entry); 
+            const scrollContainer = DOM.logs.closest('.panel-content');
+            if (scrollContainer) scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        }
+
+        function getIcon(itemName) {
+            const name = itemName.toLowerCase();
+            if (name.includes("nugget")) return "🍗"; 
+            if (name.includes("burger") || name.includes("combo")) return "🍔";
+            if (name.includes("fries")) return "🍟";
+            if (name.includes("coke") || name.includes("sprite") || name.includes("juice") || name.includes("shake") || name.includes("drink")) return "🥤";
+            if (name.includes("meal")) return "🛸"; 
+            if (name.includes("apple")) return "🍎";
+            return "✨";
+        }
+
+        // --- RENDER CART ---
+        // --- RENDER CART (STRICT ALIGNMENT) ---
+        function renderCart(cartArray, totalPrice = 0) {
+            let fullHtml = ""; 
+
+            if (!Array.isArray(cartArray) || cartArray.length === 0) {
+                DOM.cart.innerHTML = `<p class="empty-cart">No items in orbit yet.</p>`;
+                DOM.cartTotalFooter.style.display = "none";
+                return;
+            }
+
+            DOM.cartTotalFooter.style.display = "block";
+            DOM.totalDisplay.innerText = `$${Number(totalPrice).toFixed(2)}`;
+
+            cartArray.forEach((item) => {
+                const qty = item.quantity || 1;
+                const name = item.name || "Unknown Item";
+                const icon = getIcon(name);
+                const sizeDisplay = (item.size && item.size.toLowerCase() !== "medium") ? `${item.size} ` : "";
+                
+                // USE LINE TOTAL IF AVAILABLE, FALLBACK TO MATH
+                const displayPrice = item.line_total ? item.line_total : (safe_float(item.price) * qty);
+                const priceFormatted = `$${Number(displayPrice).toFixed(2)}`;
+                
+                let itemHtml = `
+                <div class="cart-item">
+                    <div class="item-header">
+                        <span class="qty-badge">${qty}x</span>
+                        <span class="item-icon">${icon}</span>
+                        <span class="item-name">${sizeDisplay}${name}</span>
+                        <span class="item-price">${priceFormatted}</span>
+                    </div>`;
+
+                // RENDER TOP-LEVEL MODIFICATIONS
+                if (item.modifications && item.modifications.length > 0) {
+                    item.modifications.forEach(mod => {
+                        const cleanMod = formatModification(mod);
+                        // ONLY render if the string isn't empty
+                        if (cleanMod && cleanMod.trim().length > 0) {
+                            itemHtml += `<div class="mod-tag">-${cleanMod}</div>`;
+                        }
+                    });
+                }
+                
+                // RENDER NESTED COMPONENTS (SIDES/DRINKS)
+                if (item.components && item.components.length > 0) {
+                    item.components.forEach(comp => {
+                        const compName = comp.name || "Component";
+                        const compIcon = getIcon(compName);
+                        const compSize = (comp.size && comp.size.toLowerCase() !== "medium") ? `(${comp.size}) ` : "";
+                        
+                        itemHtml += `
+                        <div class="component">
+                            <span class="component-arrow">↳</span>
+                            <span class="item-icon">${compIcon}</span> 
+                            <span class="item-name">${compSize}${compName}</span>
+                        </div>`;
+                    });
+                }
+                
+                itemHtml += `</div>`;
+                fullHtml += itemHtml;
+            });
+
+            DOM.cart.innerHTML = fullHtml;
+            DOM.cart.scrollTop = DOM.cart.scrollHeight;
+        }
+
+        // Helper for the fallback math
+        function safe_float(val) {
+            try { return parseFloat(val) || 0; } catch(e) { return 0; }
+        }
+
+        // --- WEBSOCKET CONNECTION & EVENT LOGIC ---
+        let protocol = window.location.protocol === "https:" || window.location.host.includes("ngrok") ? "wss://" : "ws://";
+        const ws = new WebSocket(protocol + window.location.host + "/ws");
+
+        ws.onopen = () => {
+            DOM.statusDot.classList.add("connected"); DOM.statusText.innerText = "UPLINK SECURED"; DOM.statusText.style.color = "#00ffcc";
+            console.log("%c🚀 UPLINK ESTABLISHED", "color: #00ffcc; font-weight: bold;");
+        };
+
+        ws.onclose = () => {
+            DOM.statusDot.classList.remove("connected"); DOM.statusText.innerText = "CONNECTION LOST"; DOM.statusText.style.color = "#ff3366";
+            addLog("System", "Telemetry lost. Please refresh the terminal."); if(latencyInterval) clearInterval(latencyInterval);
+        };
+
+        ws.onmessage = (event) => {
+            try {
+                const data = JSON.parse(event.data);
+                const cartData = data.updated_cart || data.cart; 
+
+                // EVENT 1: User Speaks
+                if (data.user_transcript && !data.agent_transcript) {
+                    turnStartTime = performance.now();
+                    DOM.latencyDisplay.style.display = "block"; DOM.latencyDisplay.classList.remove("finished");
+                    
+                    if(latencyInterval) clearInterval(latencyInterval);
+                    latencyInterval = setInterval(() => {
+                        const currentElapsed = ((performance.now() - turnStartTime) / 1000).toFixed(2);
+                        DOM.latencyDisplay.innerText = `⏱ ${currentElapsed}s`;
+                    }, 50);
+
+                    addLog("Customer", data.user_transcript);
+                    setProcessingState(true); playDataReceived(); 
+                }
+
+                // EVENT 2: Cart Updates
+                if (cartData) {
+                    const now = new Date().toLocaleTimeString();
+                    console.log(`%c🟢 [${now}] CART UPDATE RECEIVED:`, "color: #00ff00; font-weight: bold;", cartData);
+                    
+                    renderCart(cartData, data.total_price);
+                    
+                    let newCount = cartData.reduce((sum, item) => sum + (item.quantity || 1), 0);
+                    if (newCount > currentCartItemCount) { playSuccessChime(); }
+                    currentCartItemCount = newCount;
+                }
+
+                // EVENT 3: Agent Speaks
+                if (data.agent_transcript) {
+                    if(latencyInterval) clearInterval(latencyInterval);
+                    let finalLatency = "0.00";
+                    if (turnStartTime > 0) { finalLatency = ((performance.now() - turnStartTime) / 1000).toFixed(2); }
+                    
+                    DOM.latencyDisplay.innerText = `⏱ ${finalLatency}s`;
+                    DOM.latencyDisplay.classList.add("finished");
+                    
+                    setProcessingState(false); addLog("Agent", data.agent_transcript, finalLatency);
+                }
+            } catch (e) { console.error("Payload parsing error:", e); }
+        };
+</script>
+</body>
+</html>

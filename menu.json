@@ -1,0 +1,347 @@
+{
+  "Single Galaxy Burger Combo": {
+    "type": "combo",
+    "sku": "CMB-SGL-GXY-01",
+    "price": 8.5,
+    "main_item": "Galaxy Burger Single",
+    "aliases": [
+      "single burger combo",
+      "the single combo",
+      "a regular burger combo"
+    ],
+    "components": {
+      "burger": {
+        "item_sku": "BURGER-SGL-GXY-01"
+      },
+      "side": {
+        "default_item_sku": "SIDE-FR-MD-01",
+        "size_upcharges": {
+          "SIDE-FR-LG-01": 0.5,
+          "SIDE-FR-XT-01": 1
+        }
+      },
+      "drink": {
+        "default_item_sku": "DRINK-CK-MD-01",
+        "size_upcharges": {
+          "DRINK-CK-LG-01": 0.5,
+          "DRINK-DCK-LG-01": 0.5,
+          "DRINK-SP-LG-01": 0.5
+        }
+      }
+    }
+  },
+  "Double Galaxy Burger Combo": {
+    "type": "combo",
+    "sku": "CMB-DBL-GXY-01",
+    "price": 10.5,
+    "main_item": "Galaxy Burger Double",
+    "aliases": [
+      "double burger combo",
+      "the double combo"
+    ],
+    "components": {
+      "burger": {
+        "item_sku": "BURGER-DBL-GXY-01"
+      },
+      "side": {
+        "default_item_sku": "SIDE-FR-MD-01",
+        "size_upcharges": {
+          "SIDE-FR-LG-01": 0.5,
+          "SIDE-FR-XT-01": 1
+        }
+      },
+      "drink": {
+        "default_item_sku": "DRINK-CK-MD-01",
+        "size_upcharges": {
+          "DRINK-CK-LG-01": 0.5,
+          "DRINK-DCK-LG-01": 0.5,
+          "DRINK-SP-LG-01": 0.5
+        }
+      }
+    }
+  },
+  "Triple Galaxy Burger Combo": {
+    "type": "combo",
+    "sku": "CMB-TRP-GXY-01",
+    "price": 12.5,
+    "main_item": "Galaxy Burger Triple",
+    "aliases": [
+      "triple burger combo",
+      "the triple combo"
+    ],
+    "components": {
+      "burger": {
+        "item_sku": "BURGER-TRP-GXY-01"
+      },
+      "side": {
+        "default_item_sku": "SIDE-FR-MD-01",
+        "size_upcharges": {
+          "SIDE-FR-LG-01": 0.5,
+          "SIDE-FR-XT-01": 1
+        }
+      },
+      "drink": {
+        "default_item_sku": "DRINK-CK-MD-01",
+        "size_upcharges": {
+          "DRINK-CK-LG-01": 0.5,
+          "DRINK-DCK-LG-01": 0.5,
+          "DRINK-SP-LG-01": 0.5
+        }
+      }
+    }
+  },
+  "Galaxy Burger Single": {
+    "type": "burger",
+    "sku": "BURGER-SGL-GXY-01",
+    "price": 5,
+    "toppings": [
+      "Lettuce",
+      "Tomato",
+      "Pickles",
+      "Onions",
+      "Galaxy Sauce",
+      "Cheese"
+    ],
+    "aliases": [
+      "single burger",
+      "a single",
+      "the galaxy burger",
+      "regular burger"
+    ]
+  },
+  "Galaxy Burger Double": {
+    "type": "burger",
+    "sku": "BURGER-DBL-GXY-01",
+    "price": 7,
+    "toppings": [
+      "Lettuce",
+      "Tomato",
+      "Pickles",
+      "Onions",
+      "Galaxy Sauce",
+      "Cheese"
+    ],
+    "aliases": [
+      "double burger",
+      "a double"
+    ]
+  },
+  "Galaxy Burger Triple": {
+    "type": "burger",
+    "sku": "BURGER-TRP-GXY-01",
+    "price": 9,
+    "toppings": [
+      "Lettuce",
+      "Tomato",
+      "Pickles",
+      "Onions",
+      "Galaxy Sauce",
+      "Cheese"
+    ],
+    "aliases": [
+      "triple burger",
+      "a triple"
+    ]
+  },
+  "Kids Chicken Nugget Meal": {
+    "type": "combo",
+    "sku": "MEAL-NUGGET-01",
+    "price": 8,
+    "components": {
+      "main": {},
+      "side": {},
+      "drink": {}
+    },
+    "aliases": [
+      "kids nugget meal",
+      "nugget meal",
+      "chicken nugget meal"
+    ]
+  },
+  "Kids Cheeseburger Meal": {
+    "type": "combo",
+    "sku": "MEAL-CHZ-01",
+    "price": 8.5,
+    "components": {
+      "main": {},
+      "side": {},
+      "drink": {}
+    },
+    "aliases": [
+      "kids cheeseburger meal",
+      "cheeseburger meal"
+    ]
+  },
+  "Kids Meal": {
+    "type": "combo",
+    "sku": "MEAL-GENERIC-01",
+    "price": 8,
+    "components": {
+      "main": {},
+      "side": {},
+      "drink": {}
+    },
+    "aliases": [
+      "generic kids meal"
+    ]
+  },
+  "Fries": {
+    "type": "side",
+    "aliases": [
+      "french fries"
+    ],
+    "sizes": {
+      "Small": {
+        "price": 2,
+        "sku": "SIDE-FR-SM-01"
+      },
+      "Medium": {
+        "price": 2.5,
+        "sku": "SIDE-FR-MD-01"
+      },
+      "Large": {
+        "price": 3,
+        "sku": "SIDE-FR-LG-01"
+      },
+      "Extra": {
+        "price": 3.5,
+        "sku": "SIDE-FR-XT-01"
+      }
+    }
+  },
+  "Apple Slices": {
+    "type": "side",
+    "sku": "SIDE-APPL-01",
+    "price": 2,
+    "aliases": [
+      "apples"
+    ]
+  },
+  "Coke": {
+    "type": "drink",
+    "aliases": [
+      "coca-cola",
+      "a coke",
+      "regular coke"
+    ],
+    "sizes": {
+      "Small": {
+        "price": 1.5,
+        "sku": "DRINK-CK-SM-01"
+      },
+      "Medium": {
+        "price": 2,
+        "sku": "DRINK-CK-MD-01"
+      },
+      "Large": {
+        "price": 2.5,
+        "sku": "DRINK-CK-LG-01"
+      }
+    }
+  },
+  "Diet Coke": {
+    "type": "drink",
+    "aliases": [
+      "diet coca-cola",
+      "a diet coke"
+    ],
+    "sizes": {
+      "Small": {
+        "price": 1.5,
+        "sku": "DRINK-DCK-SM-01"
+      },
+      "Medium": {
+        "price": 2,
+        "sku": "DRINK-DCK-MD-01"
+      },
+      "Large": {
+        "price": 2.5,
+        "sku": "DRINK-DCK-LG-01"
+      }
+    }
+  },
+  "Sprite": {
+    "type": "drink",
+    "aliases": [
+      "a sprite"
+    ],
+    "sizes": {
+      "Small": {
+        "price": 1.5,
+        "sku": "DRINK-SP-SM-01"
+      },
+      "Medium": {
+        "price": 2,
+        "sku": "DRINK-SP-MD-01"
+      },
+      "Large": {
+        "price": 2.5,
+        "sku": "DRINK-SP-LG-01"
+      }
+    }
+  },
+  "Apple Juice": {
+    "type": "drink",
+    "sku": "DRINK-APL-JCE-01",
+    "price": 1.75,
+    "aliases": [
+      "juice"
+    ]
+  },
+  "Vanilla Shake": {
+    "type": "dessert",
+    "sku": "DSRT-VNL-SHK-01",
+    "price": 4,
+    "aliases": [
+      "a vanilla shake"
+    ]
+  },
+  "Chocolate Shake": {
+    "type": "dessert",
+    "sku": "DSRT-CHOC-SHK-01",
+    "price": 4,
+    "aliases": [
+      "a chocolate shake"
+    ]
+  },
+  "Strawberry Shake": {
+    "type": "dessert",
+    "sku": "DSRT-STRW-SHK-01",
+    "price": 4,
+    "aliases": [
+      "a strawberry shake"
+    ]
+  },
+  "Space Tots": {
+    "type": "side",
+    "aliases": [
+      "tater tots",
+      "tots",
+      "potato tots"
+    ],
+    "sizes": {
+      "Small": {
+        "price": 2.5,
+        "sku": "SIDE-TOT-SM-01"
+      },
+      "Medium": {
+        "price": 3,
+        "sku": "SIDE-TOT-MD-01"
+      },
+      "Large": {
+        "price": 3.5,
+        "sku": "SIDE-TOT-LG-01"
+      }
+    }
+  },
+  "Meteor Mozzarella Sticks": {
+    "type": "side",
+    "sku": "SIDE-MOZ-01",
+    "price": 4.5,
+    "aliases": [
+      "cheese sticks",
+      "mozz sticks",
+      "mozzarella sticks"
+    ]
+  }
+}
